@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理力学思维导图构建工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .blackboard {
+            flex: 1;
+            min-width: 300px;
+            background: linear-gradient(to bottom, #1a5f1a, #0d3b0d);
+            border: 15px solid #5d4037;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            min-height: 500px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .blackboard::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.05),
+                rgba(0, 0, 0, 0.05) 1px,
+                transparent 1px,
+                transparent 20px
+            );
+            pointer-events: none;
+        }
+        
+        .desk {
+            width: 300px;
+            background: linear-gradient(to bottom, #8B4513, #A0522D);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .desk-header {
+            color: #FFD700;
+            text-align: center;
+            font-size: 1.4rem;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed #FFD700;
+        }
+        
+        .physics-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .item {
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: grab;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            user-select: none;
+        }
+        
+        .physical-quantity {
+            background: linear-gradient(145deg, #3498db, #1f618d);
+            color: white;
+        }
+        
+        .formula {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .item:active {
+            cursor: grabbing;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .step-indicator {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            color: white;
+        }
+        
+        .step {
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+            transition: all 0.4s ease;
+        }
+        
+        .step.active {
+            background: #FFD700;
+            color: #1a2a6c;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+        }
+        
+        .step-info {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #prevBtn {
+            background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+        
+        #nextBtn {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        #completeBtn {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        #undoBtn {
+            background: linear-gradient(145deg, #f39c12, #d35400);
+            color: white;
+        }
+        
+        #resetStepBtn {
+            background: linear-gradient(145deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+        
+        #restartBtn {
+            background: linear-gradient(145deg, #34495e, #2c3e50);
+            color: white;
+        }
+        
+        #removeFormulaBtn {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .connection {
+            stroke: #FFD700;
+            stroke-width: 3;
+            marker-end: url(#arrowhead);
+        }
+        
+        .connection-label {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .mindmap-node {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            min-width: 100px;
+            text-align: center;
+            cursor: move;
+            user-select: none;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .mindmap-node:hover {
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            z-index: 10;
+        }
+        
+        .physical-node {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .formula-node {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .formula-selector {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 300px;
+        }
+        
+        .formula-selector.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .formula-option {
+            padding: 10px;
+            border-radius: 5px;
+            background: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .formula-option:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        .score-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #1a2a6c, #4A00E0);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 90%;
+            max-width: 500px;
+        }
+        
+        .score-display.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .score-value {
+            font-size: 6rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #FFD700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+        
+        .feedback {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .close-score {
+            background: #FFD700;
+            color: #1a2a6c;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-score:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+        }
+        
+        .chalk-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Chalkduster', 'Segoe UI', sans-serif;
+            text-shadow: 0 1px 0 #999;
+        }
+        
+        .title-container {
+            position: relative;
+            padding: 10px 0;
+        }
+        
+        .title-container::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 25%;
+            right: 25%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #FFD700, transparent);
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .desk {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 1rem;
+            }
+        }
+        
+        .chinese-label {
+            font-size: 0.8em;
+            display: block;
+            margin-top: 5px;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="title-container">
+                <h1 class="chalk-text">物理力学思维导图构建工具</h1>
+                <p class="subtitle chalk-text">通过三步构建完整的力学知识框架：贴物理量 → 建立关系 → 添加公式定律</p>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="blackboard" id="blackboard">
+                <svg id="connections" width="100%" height="100%" style="position: absolute; top: 0; left: 0; pointer-events: none;"></svg>
+                <div class="chalk-text" style="text-align: center; margin-top: 20px; font-size: 1.5rem;">
+                    请将下方物理量拖到黑板区域开始构建
+                </div>
+            </div>
+            
+            <div class="desk">
+                <div class="desk-header chalk-text">物理工具箱</div>
+                <div class="physics-items">
+                    <!-- 矢量物理量 -->
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="displacement">
+                        r⃗
+                        <span class="chinese-label">位移</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="velocity">
+                        v⃗
+                        <span class="chinese-label">速度</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="acceleration">
+                        a⃗
+                        <span class="chinese-label">加速度</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="force">
+                        F⃗
+                        <span class="chinese-label">力</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="momentum">
+                        p⃗
+                        <span class="chinese-label">动量</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="impulse">
+                        I⃗
+                        <span class="chinese-label">冲量</span>
+                    </div>
+                    
+                    <!-- 标量物理量 -->
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="time">
+                        t
+                        <span class="chinese-label">时间</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="mass">
+                        m
+                        <span class="chinese-label">质量</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="energy">
+                        E<sub>k</sub>
+                        <span class="chinese-label">动能</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="speed">
+                        v
+                        <span class="chinese-label">速率</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="distance">
+                        s
+                        <span class="chinese-label">路程</span>
+                    </div>
+                    <div class="item physical-quantity" draggable="true" data-type="physical" data-id="work">
+                        A
+                        <span class="chinese-label">功</span>
+                    </div>
+                    
+                    <!-- 公式 -->
+                    <div class="item formula" draggable="true" data-type="formula" data-id="1">1. F⃗ = dp⃗/dt<br><span class="chinese-label">牛顿第二定律</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="2">2. F⃗ = m·a⃗<br><span class="chinese-label">牛顿第二定律</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="3">3. v⃗ = dr⃗/dt<br><span class="chinese-label">速度定义</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="4">4. E<sub>k</sub> = ½mv²<br><span class="chinese-label">动能公式</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="5">5. p⃗ = m·v⃗<br><span class="chinese-label">动量定义</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="6">6. A = ∫F⃗·dr⃗<br><span class="chinese-label">功的定义</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="7">7. I⃗ = ∫F⃗dt<br><span class="chinese-label">冲量定义</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="8">8. v = ds/dt<br><span class="chinese-label">速率定义</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="9">9. a⃗ = dv⃗/dt<br><span class="chinese-label">加速度定义</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="10">10. Δp⃗ = I⃗<br><span class="chinese-label">动量定理</span></div>
+                    <div class="item formula" draggable="true" data-type="formula" data-id="11">11. ΔE<sub>k</sub> = A<br><span class="chinese-label">动能定理</span></div>
+                </div>
+                
+                <div class="step-info" id="stepInfo">
+                    第一步：请将物理量卡片拖到黑板区域，构建思维导图的核心节点
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="step-indicator">
+                <div class="step active">1. 贴物理量</div>
+                <div class="step">2. 建立关系</div>
+                <div class="step">3. 贴公式定律</div>
+            </div>
+            
+            <div class="buttons">
+                <button id="undoBtn"><i class="fas fa-undo"></i> 撤销</button>
+                <button id="resetStepBtn"><i class="fas fa-sync-alt"></i> 重来</button>
+                <button id="removeFormulaBtn"><i class="fas fa-trash-alt"></i> 移除公式</button>
+                <button id="prevBtn"><i class="fas fa-arrow-left"></i> 上一步</button>
+                <button id="nextBtn">下一步 <i class="fas fa-arrow-right"></i></button>
+                <button id="completeBtn"><i class="fas fa-check-circle"></i> 完成</button>
+                <button id="restartBtn"><i class="fas fa-redo"></i> 重新开始</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="formula-selector" id="formulaSelector">
+        <h3>选择公式</h3>
+        <div class="formula-option" data-id="1">1. F⃗ = dp⃗/dt<br><span class="chinese-label">牛顿第二定律</span></div>
+        <div class="formula-option" data-id="2">2. F⃗ = m·a⃗<br><span class="chinese-label">牛顿第二定律</span></div>
+        <div class="formula-option" data-id="3">3. v⃗ = dr⃗/dt<br><span class="chinese-label">速度定义</span></div>
+        <div class="formula-option" data-id="4">4. E<sub>k</sub> = ½mv²<br><span class="chinese-label">动能公式</span></div>
+        <div class="formula-option" data-id="5">5. p⃗ = m·v⃗<br><span class="chinese-label">动量定义</span></div>
+        <div class="formula-option" data-id="6">6. A = ∫F⃗·dr⃗<br><span class="chinese-label">功的定义</span></div>
+        <div class="formula-option" data-id="7">7. I⃗ = ∫F⃗dt<br><span class="chinese-label">冲量定义</span></div>
+        <div class="formula-option" data-id="8">8. v = ds/dt<br><span class="chinese-label">速率定义</span></div>
+        <div class="formula-option" data-id="9">9. a⃗ = dv⃗/dt<br><span class="chinese-label">加速度定义</span></div>
+        <div class="formula-option" data-id="10">10. Δp⃗ = I⃗<br><span class="chinese-label">动量定理</span></div>
+        <div class="formula-option" data-id="11">11. ΔE<sub>k</sub> = A<br><span class="chinese-label">动能定理</span></div>
+    </div>
+    
+    <div class="score-display" id="scoreDisplay">
+        <h2>思维导图评分</h2>
+        <div class="score-value">85</div>
+        <div class="feedback">你的思维导图结构良好，但缺少部分关键公式</div>
+        <button class="close-score" id="closeScore">继续完善</button>
+        <button class="close-score" id="newStartBtn" style="margin-top: 15px; background: #34495e;">重新开始</button>
+    </div>
+    
+    <svg style="display: none;">
+        <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#FFD700"/>
+            </marker>
+        </defs>
+    </svg>
+    
+    <script>
+        // 当前步骤
+        let currentStep = 1;
+        const steps = document.querySelectorAll('.step');
+        const stepInfo = document.getElementById('stepInfo');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const completeBtn = document.getElementById('completeBtn');
+        const undoBtn = document.getElementById('undoBtn');
+        const resetStepBtn = document.getElementById('resetStepBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const removeFormulaBtn = document.getElementById('removeFormulaBtn');
+        const newStartBtn = document.getElementById('newStartBtn');
+        const closeScore = document.getElementById('closeScore');
+        const blackboard = document.getElementById('blackboard');
+        const connectionsSvg = document.getElementById('connections');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const overlay = document.getElementById('overlay');
+        const formulaSelector = document.getElementById('formulaSelector');
+        
+        // 节点和连接数据
+        let nodes = [];
+        let connections = [];
+        let selectedNode = null;
+        let actionHistory = [];
+        let isDragging = false;
+        let dragStartX, dragStartY;
+        let draggedNode = null;
+        let selectedConnection = null;
+        
+        // 公式数据
+        const formulas = {
+            '1': 'F⃗ = dp⃗/dt',
+            '2': 'F⃗ = m·a⃗',
+            '3': 'v⃗ = dr⃗/dt',
+            '4': 'E<sub>k</sub> = ½mv²',
+            '5': 'p⃗ = m·v⃗',
+            '6': 'A = ∫F⃗·dr⃗',
+            '7': 'I⃗ = ∫F⃗dt',
+            '8': 'v = ds/dt',
+            '9': 'a⃗ = dv⃗/dt',
+            '10': 'Δp⃗ = I⃗',
+            '11': 'ΔE<sub>k</sub> = A'
+        };
+        
+        // 关键公式列表（用于评分）
+        const keyFormulas = ['1', '2', '3', '4', '5', '6', '7', '9', '10', '11'];
+        
+        // 物理量关系映射（不考虑方向性）
+        const validRelations = {
+            // 位移-速度关系
+            'r⃗-v⃗': ['3'],
+            'v⃗-r⃗': ['3'],
+            
+            // 速度-加速度关系
+            'v⃗-a⃗': ['9'],
+            'a⃗-v⃗': ['9'],
+            
+            // 力-加速度关系
+            'F⃗-a⃗': ['2'],
+            'a⃗-F⃗': ['2'],
+            
+            // 力-动量关系
+            'F⃗-p⃗': ['1', '5'],
+            'p⃗-F⃗': ['1', '5'],
+            
+            // 动量-速度关系
+            'p⃗-v⃗': ['5'],
+            'v⃗-p⃗': ['5'],
+            
+            // 力-位移关系（功）
+            'F⃗-r⃗': ['6'],
+            'r⃗-F⃗': ['6'],
+            
+            // 力-时间关系（冲量）
+            'F⃗-t': ['7'],
+            't-F⃗': ['7'],
+            
+            // 力-功关系
+            'F⃗-A': ['6'],
+            'A-F⃗': ['6'],
+            
+            // 力-冲量关系
+            'F⃗-I⃗': ['7'],
+            'I⃗-F⃗': ['7'],
+            
+            // 速率-动能关系
+            'v-E<sub>k</sub>': ['4'],
+            'E<sub>k</sub>-v': ['4'],
+            
+            // 冲量-动量关系
+            'I⃗-p⃗': ['10'],
+            'p⃗-I⃗': ['10'],
+            
+            // 功-动能关系
+            'A-E<sub>k</sub>': ['11'],
+            'E<sub>k</sub>-A': ['11'],
+            
+            // 路程-速率关系
+            's-v': ['8'],
+            'v-s': ['8']
+        };
+        
+        // 更新步骤显示
+        function updateStepDisplay() {
+            steps.forEach((step, index) => {
+                if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+            
+            // 更新步骤说明
+            if (currentStep === 1) {
+                stepInfo.innerHTML = "第一步：请将物理量卡片拖到黑板区域，构建思维导图的核心节点";
+                prevBtn.disabled = true;
+                resetStepBtn.disabled = false;
+                completeBtn.style.display = 'none';
+                removeFormulaBtn.style.display = 'none';
+            } else if (currentStep === 2) {
+                stepInfo.innerHTML = "第二步：点击一个节点，再点击另一个节点，建立它们之间的关系";
+                prevBtn.disabled = false;
+                resetStepBtn.disabled = false;
+                completeBtn.style.display = 'none';
+                removeFormulaBtn.style.display = 'none';
+            } else if (currentStep === 3) {
+                stepInfo.innerHTML = "第三步：点击连接线上的数字，选择对应的公式";
+                nextBtn.disabled = true;
+                completeBtn.style.display = 'flex';
+                resetStepBtn.disabled = false;
+                removeFormulaBtn.style.display = 'flex';
+            }
+        }
+        
+        // 初始化拖拽功能
+        function initDragAndDrop() {
+            const items = document.querySelectorAll('.item');
+            
+            items.forEach(item => {
+                // 根据步骤控制可拖拽项目
+                if ((currentStep === 1 && item.dataset.type !== 'physical') || 
+                    (currentStep === 3 && item.dataset.type === 'physical')) {
+                    item.draggable = false;
+                    item.style.opacity = '0.5';
+                    item.style.cursor = 'not-allowed';
+                } else {
+                    item.draggable = true;
+                    item.style.opacity = '1';
+                    item.style.cursor = 'grab';
+                }
+                
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item.dataset.id);
+                    setTimeout(() => {
+                        item.style.opacity = '0.4';
+                    }, 0);
+                });
+                
+                item.addEventListener('dragend', () => {
+                    item.style.opacity = '1';
+                });
+            });
+            
+            // 黑板区域放置
+            blackboard.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+            
+            blackboard.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const id = e.dataTransfer.getData('text/plain');
+                const item = document.querySelector(`.item[data-id="${id}"]`);
+                
+                if (item) {
+                    const type = item.dataset.type;
+                    const text = item.textContent;
+                    
+                    // 创建思维导图节点
+                    const node = createNode(text, type, e.clientX - blackboard.getBoundingClientRect().left, 
+                              e.clientY - blackboard.getBoundingClientRect().top);
+                    
+                    // 记录操作历史
+                    addToHistory({
+                        type: 'create_node',
+                        node: node,
+                        x: e.clientX - blackboard.getBoundingClientRect().left,
+                        y: e.clientY - blackboard.getBoundingClientRect().top
+                    });
+                }
+            });
+        }
+        
+        // 创建节点
+        function createNode(text, type, x, y) {
+            const node = document.createElement('div');
+            node.className = `mindmap-node ${type}-node`;
+            node.innerHTML = text;
+            node.dataset.type = type;
+            node.dataset.id = text.replace(/[^a-zA-Z0-9⃗<sub>k<\/sub>]/g, ''); // 生成ID，保留矢量符号和下标
+            node.style.left = `${x}px`;
+            node.style.top = `${y}px`;
+            
+            // 添加拖拽功能
+            node.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return; // 只响应左键
+                
+                isDragging = true;
+                draggedNode = node;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                
+                // 记录开始位置
+                node.dataset.startX = node.style.left;
+                node.dataset.startY = node.style.top;
+                
+                // 提升z-index
+                node.style.zIndex = '100';
+                
+                e.preventDefault();
+            });
+            
+            // 点击事件用于建立关系
+            node.addEventListener('click', (e) => {
+                if (isDragging) return; // 如果是拖拽操作，不处理点击
+                
+                if (currentStep === 2) {
+                    if (!selectedNode) {
+                        selectedNode = node;
+                        node.style.boxShadow = '0 0 0 3px #FFD700';
+                    } else if (selectedNode !== node) {
+                        const connection = createConnection(selectedNode, node, 'relationship');
+                        
+                        // 记录操作历史
+                        addToHistory({
+                            type: 'create_connection',
+                            node1: selectedNode,
+                            node2: node,
+                            connection: connection
+                        });
+                        
+                        selectedNode.style.boxShadow = '';
+                        selectedNode = null;
+                    }
+                }
+            });
+            
+            blackboard.appendChild(node);
+            nodes.push(node);
+            return node;
+        }
+        
+        // 创建连接
+        function createConnection(node1, node2, type) {
+            const rect1 = node1.getBoundingClientRect();
+            const rect2 = node2.getBoundingClientRect();
+            
+            const bbRect = blackboard.getBoundingClientRect();
+            
+            const x1 = rect1.left + rect1.width/2 - bbRect.left;
+            const y1 = rect1.top + rect1.height/2 - bbRect.top;
+            const x2 = rect2.left + rect2.width/2 - bbRect.left;
+            const y2 = rect2.top + rect2.height/2 - bbRect.top;
+            
+            // 创建SVG线条
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.classList.add('connection');
+            
+            connectionsSvg.appendChild(line);
+            
+            // 创建连接标签
+            const label = document.createElement('div');
+            label.className = 'connection-label';
+            label.textContent = '?';
+            label.style.left = `${(x1 + x2) / 2 - 12}px`;
+            label.style.top = `${(y1 + y2) / 2 - 12}px`;
+            blackboard.appendChild(label);
+            
+            const connection = {
+                node1: node1,
+                node2: node2,
+                element: line,
+                label: label,
+                formulaId: null
+            };
+            
+            // 添加点击事件
+            label.addEventListener('click', () => {
+                if (currentStep === 3) {
+                    selectedConnection = connection;
+                    showFormulaSelector();
+                }
+            });
+            
+            connections.push(connection);
+            return connection;
+        }
+        
+        // 显示公式选择器
+        function showFormulaSelector() {
+            if (!selectedConnection) return;
+            
+            // 更新公式选择器
+            const options = formulaSelector.querySelectorAll('.formula-option');
+            options.forEach(option => {
+                option.style.display = 'block';
+            });
+            
+            overlay.classList.add('active');
+            formulaSelector.classList.add('active');
+        }
+        
+        // 隐藏公式选择器
+        function hideFormulaSelector() {
+            overlay.classList.remove('active');
+            formulaSelector.classList.remove('active');
+        }
+        
+        // 更新所有连接
+        function updateConnections() {
+            connections.forEach(conn => {
+                const rect1 = conn.node1.getBoundingClientRect();
+                const rect2 = conn.node2.getBoundingClientRect();
+                const bbRect = blackboard.getBoundingClientRect();
+                
+                const x1 = rect1.left + rect1.width/2 - bbRect.left;
+                const y1 = rect1.top + rect1.height/2 - bbRect.top;
+                const x2 = rect2.left + rect2.width/2 - bbRect.left;
+                const y2 = rect2.top + rect2.height/2 - bbRect.top;
+                
+                conn.element.setAttribute('x1', x1);
+                conn.element.setAttribute('y1', y1);
+                conn.element.setAttribute('x2', x2);
+                conn.element.setAttribute('y2', y2);
+                
+                // 更新标签位置
+                if (conn.label) {
+                    conn.label.style.left = `${(x1 + x2) / 2 - 12}px`;
+                    conn.label.style.top = `${(y1 + y2) / 2 - 12}px`;
+                }
+            });
+        }
+        
+        // 添加操作到历史记录
+        function addToHistory(action) {
+            actionHistory.push(action);
+        }
+        
+        // 获取最后一个操作
+        function getLastAction() {
+            return actionHistory.length > 0 ? actionHistory[actionHistory.length - 1] : null;
+        }
+        
+        // 撤销操作
+        function undoAction() {
+            if (actionHistory.length === 0) return;
+            
+            const lastAction = actionHistory.pop();
+            
+            switch (lastAction.type) {
+                case 'create_node':
+                    // 移除创建的节点
+                    if (nodes.includes(lastAction.node)) {
+                        const index = nodes.indexOf(lastAction.node);
+                        if (index !== -1) {
+                            nodes.splice(index, 1);
+                        }
+                        lastAction.node.remove();
+                        
+                        // 移除与该节点相关的连接
+                        const relatedConnections = connections.filter(conn => 
+                            conn.node1 === lastAction.node || conn.node2 === lastAction.node
+                        );
+                        
+                        relatedConnections.forEach(conn => {
+                            const connIndex = connections.indexOf(conn);
+                            if (connIndex !== -1) {
+                                connections.splice(connIndex, 1);
+                            }
+                            conn.element.remove();
+                            if (conn.label) conn.label.remove();
+                        });
+                    }
+                    break;
+                    
+                case 'move_node':
+                    // 将节点移回原位置
+                    lastAction.node.style.left = lastAction.originalX;
+                    lastAction.node.style.top = lastAction.originalY;
+                    updateConnections();
+                    break;
+                    
+                case 'create_connection':
+                    // 移除创建的连接
+                    if (connections.includes(lastAction.connection)) {
+                        const index = connections.indexOf(lastAction.connection);
+                        if (index !== -1) {
+                            connections.splice(index, 1);
+                        }
+                        lastAction.connection.element.remove();
+                        if (lastAction.connection.label) lastAction.connection.label.remove();
+                    }
+                    break;
+                    
+                case 'assign_formula':
+                    // 恢复之前的公式
+                    lastAction.connection.formulaId = lastAction.previousFormulaId;
+                    if (lastAction.connection.label) {
+                        lastAction.connection.label.textContent = lastAction.previousFormulaId ? lastAction.previousFormulaId : '?';
+                    }
+                    break;
+            }
+        }
+        
+        // 移除所有公式节点
+        function removeFormulas() {
+            if (confirm("确定要移除所有公式关联吗？")) {
+                connections.forEach(conn => {
+                    conn.formulaId = null;
+                    if (conn.label) {
+                        conn.label.textContent = '?';
+                    }
+                });
+                
+                // 清空相关历史记录
+                actionHistory = actionHistory.filter(action => action.type !== 'assign_formula');
+            }
+        }
+        
+        // 重置当前步骤
+        function resetCurrentStep() {
+            // 根据当前步骤决定重置内容
+            if (currentStep === 1) {
+                // 移除所有物理量节点
+                nodes.forEach(node => {
+                    if (node.dataset.type === 'physical') {
+                        node.remove();
+                    }
+                });
+                nodes = nodes.filter(node => node.dataset.type !== 'physical');
+            } else if (currentStep === 2) {
+                // 移除所有连接
+                connections.forEach(conn => {
+                    conn.element.remove();
+                    if (conn.label) conn.label.remove();
+                });
+                connections = [];
+                
+                // 取消选中的节点
+                if (selectedNode) {
+                    selectedNode.style.boxShadow = '';
+                    selectedNode = null;
+                }
+            } else if (currentStep === 3) {
+                // 重置所有公式关联
+                connections.forEach(conn => {
+                    conn.formulaId = null;
+                    if (conn.label) {
+                        conn.label.textContent = '?';
+                    }
+                });
+            }
+            
+            // 清空相关历史记录
+            actionHistory = actionHistory.filter(action => {
+                if (currentStep === 1) {
+                    return action.type !== 'create_node' || action.node.dataset.type !== 'physical';
+                } else if (currentStep === 2) {
+                    return action.type !== 'create_connection';
+                } else if (currentStep === 3) {
+                    return action.type !== 'assign_formula';
+                }
+                return true;
+            });
+        }
+        
+        // 完全重新开始
+        function restart() {
+            // 移除所有节点
+            nodes.forEach(node => {
+                node.remove();
+            });
+            nodes = [];
+            
+            // 移除所有连接
+            connections.forEach(conn => {
+                conn.element.remove();
+                if (conn.label) conn.label.remove();
+            });
+            connections = [];
+            
+            // 重置步骤
+            currentStep = 1;
+            updateStepDisplay();
+            initDragAndDrop();
+            
+            // 清空历史记录
+            actionHistory = [];
+            
+            // 取消选中的节点
+            if (selectedNode) {
+                selectedNode.style.boxShadow = '';
+                selectedNode = null;
+            }
+            
+            // 取消选中的连接
+            selectedConnection = null;
+        }
+        
+        // 显示评分
+        function showScore() {
+            overlay.classList.add('active');
+            scoreDisplay.classList.add('active');
+            
+            // 计算评分
+            const score = calculateScore();
+            document.querySelector('.score-value').textContent = score;
+            
+            if (score >= 90) {
+                document.querySelector('.feedback').textContent = "优秀！你的思维导图完整且逻辑清晰，矢量标量区分明确";
+            } else if (score >= 80) {
+                document.querySelector('.feedback').textContent = "良好！你的思维导图结构合理，但可以进一步完善";
+            } else if (score >= 70) {
+                document.querySelector('.feedback').textContent = "及格！请补充更多物理量和关系，注意矢量标量区分";
+            } else {
+                document.querySelector('.feedback').textContent = "请继续完善思维导图，补充更多物理量和关系";
+            }
+        }
+        
+        // 计算评分
+        function calculateScore() {
+            let score = 0;
+            
+            // 检查基本物理量是否齐全（不包括质量和时间）
+            const requiredPhysicals = ['r⃗', 'v⃗', 'a⃗', 'F⃗', 'p⃗', 'I⃗', 'E<sub>k</sub>', 'v', 's', 'A'];
+            const existingPhysicals = nodes.filter(n => n.dataset.type === 'physical').map(n => n.textContent.replace(/<span.*<\/span>/g, '').trim());
+            const physicalCount = requiredPhysicals.filter(text => existingPhysicals.includes(text)).length;
+            score += Math.min(30, physicalCount / requiredPhysicals.length * 30);
+            
+            // 检查关键公式是否齐全
+            const usedFormulas = new Set();
+            connections.forEach(conn => {
+                if (conn.formulaId) {
+                    usedFormulas.add(conn.formulaId);
+                }
+            });
+            
+            // 计算正确使用的关键公式比例
+            let correctFormulaCount = 0;
+            keyFormulas.forEach(formulaId => {
+                if (usedFormulas.has(formulaId)) {
+                    correctFormulaCount++;
+                }
+            });
+            
+            // 如果所有关键公式都用上了且正确，给满分
+            if (correctFormulaCount === keyFormulas.length) {
+                score = 100;
+            } else {
+                score += Math.min(40, correctFormulaCount / keyFormulas.length * 40);
+            }
+            
+            // 检查连接数量（不包括质量和时间的连接）
+            const validConnections = connections.filter(conn => {
+                const node1Text = conn.node1.textContent.replace(/<span.*<\/span>/g, '').trim();
+                const node2Text = conn.node2.textContent.replace(/<span.*<\/span>/g, '').trim();
+                return !['m', 't'].includes(node1Text) && !['m', 't'].includes(node2Text);
+            });
+            
+            const connectionScore = Math.min(20, validConnections.length / 5 * 20);
+            score += connectionScore;
+            
+            // 检查矢量标量区分
+            let vectorScore = 0;
+            nodes.forEach(node => {
+                const isVector = node.textContent.includes('⃗');
+                const isVectorItem = ['r⃗', 'v⃗', 'a⃗', 'F⃗', 'p⃗', 'I⃗'].includes(node.textContent.replace(/<span.*<\/span>/g, '').trim());
+                if ((isVector && isVectorItem) || (!isVector && !isVectorItem)) {
+                    vectorScore += 1;
+                }
+            });
+            score += Math.min(10, vectorScore / nodes.length * 10);
+            
+            return Math.round(Math.min(100, score)); // 确保不超过100分
+        }
+        
+        // 鼠标移动事件 - 处理节点拖拽
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging || !draggedNode) return;
+            
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            
+            const newX = parseInt(draggedNode.dataset.startX) + dx;
+            const newY = parseInt(draggedNode.dataset.startY) + dy;
+            
+            draggedNode.style.left = `${newX}px`;
+            draggedNode.style.top = `${newY}px`;
+            
+            updateConnections();
+        });
+        
+        // 鼠标抬起事件 - 结束拖拽
+        document.addEventListener('mouseup', (e) => {
+            if (isDragging && draggedNode) {
+                // 记录移动操作
+                addToHistory({
+                    type: 'move_node',
+                    node: draggedNode,
+                    originalX: draggedNode.dataset.startX,
+                    originalY: draggedNode.dataset.startY,
+                    newX: draggedNode.style.left,
+                    newY: draggedNode.style.top
+                });
+                
+                // 重置z-index
+                draggedNode.style.zIndex = '';
+            }
+            
+            isDragging = false;
+            draggedNode = null;
+        });
+        
+        // 事件监听
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < 3) {
+                currentStep++;
+                updateStepDisplay();
+                initDragAndDrop();
+            }
+        });
+        
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepDisplay();
+                initDragAndDrop();
+            }
+        });
+        
+        completeBtn.addEventListener('click', () => {
+            showScore();
+        });
+        
+        undoBtn.addEventListener('click', () => {
+            undoAction();
+        });
+        
+        resetStepBtn.addEventListener('click', () => {
+            if (confirm("确定要重置当前步骤的所有操作吗？")) {
+                resetCurrentStep();
+            }
+        });
+        
+        restartBtn.addEventListener('click', () => {
+            if (confirm("确定要完全重新开始吗？所有内容将被清除。")) {
+                restart();
+            }
+        });
+        
+        removeFormulaBtn.addEventListener('click', () => {
+            removeFormulas();
+        });
+        
+        newStartBtn.addEventListener('click', () => {
+            overlay.classList.remove('active');
+            scoreDisplay.classList.remove('active');
+            restart();
+        });
+        
+        closeScore.addEventListener('click', () => {
+            overlay.classList.remove('active');
+            scoreDisplay.classList.remove('active');
+        });
+        
+        // 公式选择器选项点击事件
+        document.querySelectorAll('.formula-option').forEach(option => {
+            option.addEventListener('click', () => {
+                if (selectedConnection) {
+                    // 记录之前的公式ID
+                    const previousFormulaId = selectedConnection.formulaId;
+                    
+                    // 更新连接
+                    selectedConnection.formulaId = option.dataset.id;
+                    selectedConnection.label.textContent = option.dataset.id;
+                    
+                    // 记录操作历史
+                    addToHistory({
+                        type: 'assign_formula',
+                        connection: selectedConnection,
+                        previousFormulaId: previousFormulaId
+                    });
+                    
+                    hideFormulaSelector();
+                    selectedConnection = null;
+                }
+            });
+        });
+        
+        // 点击遮罩层关闭公式选择器
+        overlay.addEventListener('click', () => {
+            hideFormulaSelector();
+        });
+        
+        // 初始化
+        updateStepDisplay();
+        initDragAndDrop();
+    </script>
+</body>
+</html>
